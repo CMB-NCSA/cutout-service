@@ -36,11 +36,19 @@
                                 id="id_ysize">
                         </div>
                     </div>
+                    <div class="col-4">
+                        <div class="my-3">
+                            {{ form.tag }}
+                        </div>
+                    </div>
                 </div>
                 <div class="my-3">
                     <label for="id_bands">Bands:</label>
                     <input type="text" name="bands" value="all" placeholder="all" style="width: 300px;" class="form-control"
                         maxlength="30" required id="id_bands">
+                </div>
+                <div class="my-3">
+                    {{ form.outputs }}
                 </div>
             </div>
             <div class="col-6">

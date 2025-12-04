@@ -58,3 +58,15 @@ class CutoutForm(forms.Form):
                                 initial=('''RA,DEC,XSIZE,YSIZE,ID\n'''
                                          '''0.29782658,0.029086056,3,3,1111\n'''
                                          '''1.0319154,0.026711725,3,3,1111\n'''))
+    tag = forms.ChoiceField(label="Tag", initial='Y6A2',
+                            choices=[('Y6A2', 'Y6A2'), ('DR3', 'DR3')],
+                            widget=forms.RadioSelect(attrs={
+                                # 'style': 'width: 100px;',
+                                'class': 'form-radioselect'}))
+
+    outputs = forms.MultipleChoiceField(
+        required=True,
+        initial='coadd',
+        choices=[('coadd', 'coadd'), ('finalcut', 'finalcut')],
+        widget=forms.CheckboxSelectMultiple,
+    )

@@ -222,14 +222,21 @@ def cutout_form(request):
             xsize = form.cleaned_data['xsize']
             ysize = form.cleaned_data['ysize']
             bands = form.cleaned_data['bands']
-            # colorset = form.cleaned_data['colorset']
+            tag = form.cleaned_data['tag']
+            coadd = 'coadd' in form.cleaned_data['outputs']
+            finalcut = 'finalcut' in form.cleaned_data['outputs']
+            # TODO: Merge the config validation function here with des_cutter/makeDESthumbslib.py
             config, err_msg = process_config(config={
                 'input_csv': input_csv,
                 'xsize': xsize,
                 'ysize': ysize,
                 'bands': bands,
-                # 'colorset': colorset,
+                'tag': tag,
+                'coadd': coadd,
+                'finalcut': finalcut,
             })
+            import json
+            logger.debug(f'''config: {json.dumps(config, indent=2)}''')
             try:
                 assert not err_msg
             except AssertionError:
@@ -250,7 +257,8 @@ def cutout_form(request):
         form = CutoutForm()
 
     context = {
-        # "form": form,
+        # TODO: Replace explicit HTML for form elements with Django form widgets
+        "form": form,
         "textarea_initial": '''RA,DEC,XSIZE,YSIZE\n49.9208333333, -19.4166666667, 3.3, 3.3'''
     }
     return render(request, "cutout/cutout_form.html", context)
