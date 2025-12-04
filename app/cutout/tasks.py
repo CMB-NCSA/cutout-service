@@ -2,15 +2,9 @@ from celery import shared_task
 from dotmap import DotMap
 import numpy as np
 import pandas
-import duckdb
 import os
 import math
-import time
-import multiprocessing as mp
-from des_cutter import fitsfinder
-from des_cutter import thumbslib
-from des_cutter import color_radec
-import logging
+from des_cutter import makeDESthumbslib
 import json
 import io
 from .object_store import ObjectStore
@@ -134,20 +128,24 @@ def validate_config(config):
 
 
 def process_config(config):
-    default_config = settings.DEFAULT_CONFIG
-    processed_config = {}
-    for key, value in default_config.items():
+    # Initialize config with des_cutter defaults
+    processed_config = makeDESthumbslib.cmdline({'inputList': ''}).__dict__
+    logger.debug(processed_config)
+    # Override des_cutter options with input config
+    for key, value in processed_config.items():
         if key in config:
             processed_config[key] = config[key]
         else:
             processed_config[key] = value
+    # Preprocess the CSV text input from web form
+    processed_config['input_csv'] = config['input_csv']
     if processed_config['input_csv']:
         df = pandas.read_csv(io.StringIO(processed_config['input_csv']), comment='#', skipinitialspace=True)
         processed_config['coords'] = df.to_csv(index=False)
     else:
         logger.warning('No input coordinates provided.')
         return processed_config
-
+    logger.debug(processed_config)
     # If the cutout size parameters are provided per-coordinate in the CSV text,
     # validate the values and ignore the global values.
     err_msg = validate_cutout_size_from_table(df)
@@ -168,141 +166,46 @@ def process_config(config):
 
 @shared_task(name="Generate cutouts")
 def generate_cutouts(job_id, config={}):
-    config = DotMap(config)
+
+    outdir = f'/scratch/{job_id}'
+    # Update config with service and user request customizations
+    config.update({
+        # NOT USER CUSTOMIZABLE: 'coadd': '',
+        # NOT USER CUSTOMIZABLE: 'finalcut': '',
+        # ALREADY SET: 'xsize': config.xsize,
+        # ALREADY SET: 'ysize': config.ysize,
+        'dbname': settings.CUTOUT_DATA_DB_PATH_DECA,
+        # ALREADY SET: 'bands': config.bands,
+        # NOT USER CUSTOMIZABLE: 'prefix': config.prefix,
+        # ALREADY SET: 'tag': config.tag,
+        # NOT USER CUSTOMIZABLE: 'date_start': '',
+        # NOT USER CUSTOMIZABLE: 'date_end': '',
+        # NOT USER CUSTOMIZABLE: 'colorset': config.colorset,
+        # NOT USER CUSTOMIZABLE: 'np': config.np,
+        'outdir': outdir,
+        'loglevel': settings.CUTOUT_LOG_LEVEL,
+        # NOT USER CUSTOMIZABLE: 'log_format': '',
+        # NOT USER CUSTOMIZABLE: 'log_format_date': '',
+        'logfile': os.path.join(outdir, 'cutout.log'),
+    })
 
     # Make sure that outdir exists
-    config.outdir = f'/scratch/{job_id}'
-    config.logfile = os.path.join(config.outdir, 'cutout.log')
-    os.makedirs(config.outdir, exist_ok=True)
+    os.makedirs(config['outdir'], exist_ok=True)
 
-    # Configure logging
-    cutter_log = logging.getLogger('cutter')
-    stream_handler = logging.StreamHandler()
-    stream_handler.setFormatter(logging.Formatter(fmt='%(asctime)s [%(name)s] %(levelname)-8s %(message)s'))
-    stream_handler.setLevel(os.getenv('LOG_LEVEL', logging.INFO))
-    file_handler = logging.FileHandler(config.logfile)
-    file_handler.setFormatter(logging.Formatter(fmt='%(asctime)s [%(name)-s] %(levelname)-8s %(message)s'))
-    if config.verbose:
-        file_handler.setLevel(logging.DEBUG)
-        sout = open(config.logfile, 'a', encoding="utf-8")
-        fitsfinder.SOUT = sout
-        thumbslib.SOUT = sout
-    else:
-        file_handler.setLevel(os.getenv('LOG_LEVEL', logging.INFO))
-    cutter_log.handlers.clear()
-    cutter_log.addHandler(stream_handler)
-    cutter_log.addHandler(file_handler)
-    cutter_log.propagate = False
+    # Dump the input CSV table to a file
+    csv_file_path = os.path.join(config['outdir'], 'inputList.csv')
+    with open(csv_file_path, 'w') as csv_file:
+        csv_file.write(config['input_csv'])
+    config['inputList'] = csv_file_path
 
     # Print processed config
-    cutter_log.debug(json.dumps(config.toDict(), indent=2))
+    logger.debug(f'''Processed config: {json.dumps(config, indent=2)}''')
 
-    # Read in CSV file with pandas
-    df = pandas.read_csv(io.StringIO(config.input_csv), comment='#', skipinitialspace=True)
-    cutter_log.debug(f'''Input table DataFrame:\n{df}''')
-    ra = df.RA.values  # if you only want the values otherwise use df.RA
-    dec = df.DEC.values
-    assert len(ra) == len(dec)
-    nobj = len(ra)
-    req_cols = ['RA', 'DEC']
-
-    # Check columns for consistency
-    fitsfinder.check_columns(df.columns, req_cols)
-
-    # Check the xsize and ysizes
-    xsize, ysize = fitsfinder.check_xysize(df, config, nobj)
-    # connect to the DuckDB database -- via filename
-    dbh = duckdb.connect(settings.CUTOUT_DATA_DB_PATH_DES, read_only=True)
-
-    # Get archive_root
-    archive_root = fitsfinder.get_archive_root(verb=False)
-
-    cutter_log.debug('Finding tilename for each input position...')
-    tilenames, indices, tilenames_matched = fitsfinder.find_tilenames_radec(ra, dec, dbh)
-
-    # Add them back to pandas dataframe and write a file
-    df['TILENAME'] = tilenames_matched
-    # Get the thumbname base names and the them the pandas dataframe too
-    df['THUMBNAME'] = thumbslib.get_base_names(tilenames_matched, ra, dec, prefix=config.prefix)
-    matched_list = os.path.join(config.outdir, 'matched.csv')
-    cutter_log.debug(f'''Matched tilenames DataFrame:\n{df}''')
-    df.to_csv(matched_list, index=False)
-    cutter_log.info(f"Wrote matched tilenames list to: {matched_list}")
-
-    # Store the files used
-    files_used = []
-
-    # Loop over all of the tilenames
-    t0 = time.time()
-    Ntile = 0
-    for tilename in tilenames:
-        t1 = time.time()
-        Ntile = Ntile + 1
-        cutter_log.info("# ----------------------------------------------------")
-        cutter_log.info(f"# Processing: {tilename} [{Ntile}/{len(tilenames)}]")
-        cutter_log.info("# ----------------------------------------------------")
-
-        # 1. Get all of the filenames for a given tilename
-        filenames = fitsfinder.get_coaddfiles_tilename(tilename, dbh, bands=config.bands)
-
-        if filenames is False:
-            cutter_log.info(f"# Skipping: {tilename} -- not in TABLE ")
-            continue
-        # Fix compression for SV1/Y2A1/Y3A1 releases
-        else:
-            filenames = fitsfinder.fix_compression(filenames)
-
-        indx = indices[tilename]
-
-        avail_bands = filenames.BAND
-
-        # 2. Loop over all of the filename -- We could use multi-processing
-        p = {}
-        n_filenames = len(avail_bands)
-        for k in range(n_filenames):
-
-            # Rebuild the full filename with COMPRESSION if present
-            filename = os.path.join(archive_root, filenames.PATH[k])
-            cutter_log.debug(f''' full filename before COMPRESSION check: "{filename}"''')
-            if 'COMPRESSION' in filenames.dtype.names:
-                filename = os.path.join(filename, f'{filenames.FILENAME[k]}{filenames.COMPRESSION[k]}')
-            cutter_log.debug(f''' full filename: "{filename}"''')
-            # Write them to a file
-            files_used.append(filename)
-
-            ar = (filename, ra[indx], dec[indx])
-            kw = {'xsize': xsize[indx], 'ysize': ysize[indx],
-                  'units': 'arcmin', 'prefix': config.prefix, 'outdir': config.outdir,
-                  'tilename': tilename, 'verb': config.verb}
-            if config.verb:
-                sout.write(f"# Cutting: {filename}")
-            if config.MP:
-                NP = len(avail_bands)
-                p[filename] = mp.Process(target=thumbslib.fitscutter, args=ar, kwargs=kw)
-                p[filename].start()
-            else:
-                NP = 1
-                thumbslib.fitscutter(*ar, **kw)
-
-        # Make sure all process are closed before proceeding
-        if config.MP:
-            for filename, value in p.items():
-                value.join()
-
-        # 3. Create color images using stiff for each ra,dec and loop over (ra,dec)
-        for k in range(len(ra[indx])):
-            color_radec(ra[indx][k], dec[indx][k], avail_bands,
-                        prefix=config.prefix,
-                        colorset=config.colorset,
-                        outdir=config.outdir,
-                        verb=config.verb,
-                        stiff_parameters={'NTHREADS': NP})
-
-        cutter_log.debug(f"# Time {tilename}: {thumbslib.elapsed_time(t1)}")
-    cutter_log.debug(f"\n*** Grand Total time:{thumbslib.elapsed_time(t0)} ***")
-
-    with open(os.path.join(config.outdir, 'files_used.csv'), 'w') as used_files:
-        used_files.write('\n'.join(files_used))
+    try:
+        makeDESthumbslib.run(DotMap(config))
+    except Exception as err:
+        logger.error(err)
+        raise
 
     # Upload all job files to the object store
     upload_job_files(job_id)

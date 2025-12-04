@@ -18,23 +18,6 @@ assert os.path.isabs(APP_ROOT_DIR)
 S3_BASE_DIR = os.environ.get('S3_BASE_DIR', '').strip('/')
 CUTOUT_DATA_DB_PATH_DES = os.getenv('CUTOUT_DATA_DB_PATH_DES', '/data/db/des_metadata.duckdb')
 CUTOUT_DATA_DB_PATH_DECA = os.getenv('CUTOUT_DATA_DB_PATH_DECA', '/data/db/desdecade_lite_metadata.duckdb')
-# Default cutout job config
-CUTOUT_DEFAULT_CONFIG_PATH = os.getenv('CUTOUT_DEFAULT_CONFIG_PATH', '')
-if os.path.isfile(CUTOUT_DEFAULT_CONFIG_PATH):
-    with open(CUTOUT_DEFAULT_CONFIG_PATH) as default_config_file:
-        DEFAULT_CONFIG = json.load(default_config_file)
-else:
-    DEFAULT_CONFIG = {
-        'input_csv': '',
-        'coords': '',
-        'xsize': 1,
-        'ysize': 1,
-        'bands': 'all',
-        'prefix': 'DES',
-        'colorset': ['i', 'r', 'g'],
-        'MP': False,
-        'verbose': False,
-    }
 
 # Set JOB_SCRATCH_MAX_SIZE to 0 to determine scratch volume capacity using os.statvfs
 JOB_SCRATCH_MAX_SIZE = int(float(os.getenv('JOB_SCRATCH_MAX_SIZE', str(0 * 1024**3))))  # 0 GiB
