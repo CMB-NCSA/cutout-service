@@ -10,6 +10,7 @@ APP_VERSION = '0.2.0'
 
 # Django base settings
 DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
+CUTOUT_LOG_LEVEL = os.getenv("CUTOUT_LOG_LEVEL", "INFO")
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-dummy-secret')
 DJANGO_SUPERUSER_USERNAME = os.getenv('DJANGO_SUPERUSER_USERNAME', 'admin')
 APP_ROOT_DIR = os.environ.get('APP_ROOT_DIR', '/opt')

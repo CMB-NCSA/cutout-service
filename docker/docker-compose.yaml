@@ -124,6 +124,7 @@ services:
       DJANGO_DEBUG: "${DJANGO_DEBUG:-true}"
       DEV_MODE: "${DEV_MODE:-true}" # Enable Django dev server instead of uvicorn
       CELERY_LOG_LEVEL: ${CELERY_LOG_LEVEL:-INFO}
+      CUTOUT_LOG_LEVEL: ${CUTOUT_LOG_LEVEL:-INFO}
       CELERY_CONCURRENCY: ${CELERY_CONCURRENCY:-4}
       # Service configuration
       API_SERVER_HOST: "${API_SERVER_HOST:-api-server}"
