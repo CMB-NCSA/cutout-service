@@ -295,7 +295,11 @@ class JobDetailView(DetailView):
         # this is how a single newline renders when using single-quotes.
         context["coords"] = self.object.config.pop('coords')
         for filtered_key in ['prefix']:
-            self.object.config.pop(filtered_key)
+            try:
+                self.object.config.pop(filtered_key)
+            except KeyError:
+                logger.debug(f'filtered key "{filtered_key}" not found.')
+                pass
         self.object.config['logfile'] = '/cutout.log'
         context["config"] = yaml.dump(self.object.config, indent=2, sort_keys=False)
         context['job_detail_api_url'] = f'''{protocol}://{settings.HOSTNAMES[0]}{port}/api/job/{job_id}/'''
