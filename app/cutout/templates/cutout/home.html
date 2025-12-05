@@ -1,15 +1,39 @@
 {% extends 'cutout/base.html' %}
 {% load static %}
+{% load tags %}
 {% block content %}
-<h1>Astrophysical Survey Data Cutout Service</h1>
-<p>
-    This service allows researchers to generate cutouts from image files based on RA/DEC coordinates and areal dimensions about those coordinates. The available images are sourced from a growing list of astrophysical survey datasets, including the Dark Energy Survey. 
-<p>
-</p>
-    Generating cutouts is an asynchronous operation, leveraging our computing cluster to efficiently run workloads in the background so that you can launch cutout jobs and then monitor for completion at your convenience. Jobs can be configured and submitted for processing using the web interface here, or you can use the RESTful HTTP API that provides comprehensive programmatic interaction.
-</p>
-</p>
-    To get started, click the login button to authenticate using your preferred institutional identity provider; this should be the same identity you use when accessing other SCIMMA services. Review your profile information and follow the instructions to request authorization to use the service.
-</p>
-
+<div class="container">
+    <h1>Astrophysical Survey Data Cutout Service</h1>
+    <div class="row pt-3">
+        <div class="col-xxl-8 col-lg-6 col-md-12 lead">
+            <p>
+                This service allows researchers to generate cutouts from image files based on RA/DEC coordinates and
+                areal dimensions about those coordinates. The available images are sourced from a growing list of
+                astrophysical survey datasets, including the Dark Energy Survey.
+            </p>
+            <p>
+                Generating cutouts is an asynchronous operation, leveraging our computing cluster to efficiently run
+                workloads in the background so that you can launch cutout jobs and then monitor for completion at your
+                convenience. Jobs can be configured and submitted for processing using the web interface here, or you
+                can use the RESTful HTTP API that provides comprehensive programmatic interaction.
+            </p>
+            <p>
+                To get started, click the login button to authenticate using your preferred institutional identity
+                provider; this should be the same identity you use when accessing other SCIMMA services. Review your
+                profile information and follow the instructions to request authorization to use the service.
+            </p>
+        </div>
+        <div class="col-xxl-4 col-lg-6 col-md-12">
+            <img src="{% static 'images/stamps_galaxy.jpg' %}" style="max-width: 100%;" class="img-thumbnail" />
+        </div>
+    </div>
+    <div class="row pt-5">
+        <div class="col-md-12">
+            <p style="font-size: 1rem;">
+                For any questions or concerns, please contact us using link in the footer or email us at
+                <code>{% support_email %}</code>
+            </p>
+        </div>
+    </div>
+</div>
 {% endblock %}
