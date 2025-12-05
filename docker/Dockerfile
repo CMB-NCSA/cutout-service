@@ -29,7 +29,7 @@ RUN git clone https://github.com/CMB-NCSA/stiff.git  && \
     make install
 
 # Install des_cutter
-ARG DES_CUTTER_REF=5f106b2
+ARG DES_CUTTER_REF=v1.0.5
 RUN git clone https://github.com/CMB-NCSA/des_cutter /tmp/des_cutter && \
     cd /tmp/des_cutter && \
     git checkout $DES_CUTTER_REF && \
