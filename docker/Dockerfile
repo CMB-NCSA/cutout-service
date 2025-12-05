@@ -29,12 +29,10 @@ RUN git clone https://github.com/CMB-NCSA/stiff.git  && \
     make install
 
 # Install des_cutter
-# ARG DES_CUTTER_VERSION=1.0.0
-# RUN git clone https://github.com/CMB-NCSA/des_cutter -b $DES_CUTTER_VERSION /tmp/des_cutter
-ARG DES_CUTTER_COMMIT=v1.0.4
+ARG DES_CUTTER_REF=5f106b2
 RUN git clone https://github.com/CMB-NCSA/des_cutter /tmp/des_cutter && \
     cd /tmp/des_cutter && \
-    git checkout -b $DES_CUTTER_COMMIT && \
+    git checkout $DES_CUTTER_REF && \
     pip install . --no-deps --break-system-packages
 
 FROM python:3.13.5
