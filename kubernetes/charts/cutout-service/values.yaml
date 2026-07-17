@@ -1,7 +1,7 @@
 common:
   image:
     repo: registry.gitlab.com/spt3g/kubernetes/cutout-service
-    tag: dev
+    tag: v0.3.1
     imagePullPolicy: Always
   uid: 1000
   annotations: {}

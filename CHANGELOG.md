@@ -12,6 +12,12 @@ and this project (mostly) adheres to [Semantic Versioning](https://semver.org/sp
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities.
 
+## [0.3.1]
+
+### Added
+
+- Added webpage and footer text acknowledging NSF support.
+
 ## [0.3.0]
 
 ### Added

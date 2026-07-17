@@ -1,0 +1,39 @@
+{% extends 'cutout/base.html' %}
+{% load static %}
+{% load tags %}
+{% block content %}
+<div class="container">
+    <h1>Acknowledgements</h1>
+    <div class="row pt-3">
+      <div class="col-xxl-10 col-lg-12 lead">
+        <p>
+          Currently application development and operation of this public service are funded by:<br>
+        </p>
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-1 col-sm-2">
+              <img 
+                class=""
+                style="width: 100%; min-width: 80px; max-width: 100px;"
+                alt="nsf_logo.png" 
+                src="/static/images/nsf_logo.png">
+            </div>
+            <div class="col-lg-11 col-sm-10">
+              <p style="font-weight: 400;">
+                <b>
+                  National Science Foundation Award &#35;2311355<br>
+                  <i>Frameworks: SCiMMA: Real-time Orchestration of Multi-Messenger Astrophysical Observations</i><br>
+                  07/01/2023 &mdash; 07/30/2027<br>
+                </b>
+              </p>
+              <p style="font-size: smaller;">
+                Any opinions, findings, conclusions or recommendations expressed in this material are those of the developers
+                and do not necessarily reflect the views of the National Science Foundation.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+{% endblock %}

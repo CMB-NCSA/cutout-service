@@ -328,3 +328,8 @@ class JobFileDownloadViewSet(viewsets.ViewSet):
         response = StreamingHttpResponse(streaming_content=obj_stream)
         response['Content-Disposition'] = 'attachment; filename="%s"' % os.path.basename(file_path)
         return response
+
+
+def acknowledgements(request):
+    context = {}
+    return render(request, "cutout/acknowledgements.html", context)

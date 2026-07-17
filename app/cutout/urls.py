@@ -30,6 +30,7 @@ urlpatterns = [
     path('', views.HomePageView, name='home'),
     path('admin/', admin.site.urls),
     path('user/', include(user_api_router.urls)),
+    path('acknowledgements/', views.acknowledgements, name="acknowledgements"),
     path('api/', include(api_urlpatterns)),
     path('jobs/', login_required(views.job_list), name='jobs-page'),
     path('jobs/<uuid:pk>', login_required(views.JobDetailView.as_view()), name='job-detail-page'),
