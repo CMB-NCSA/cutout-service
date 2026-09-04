@@ -99,7 +99,7 @@ cutout_server:
     oidc_op_jwks_endpoint: "https://login.scimma.org/realms/SCiMMA/protocol/openid-connect/certs"
 
 object_store:
-  service_url: "https://ncsa.osn.xsede.org:443"
+  service_url: "https://ncsa1.osn.mghpcc.org:443"
   s3_bucket: " phy240006-bucket01"
   s3_region: "osn"
   s3_base_dir: "apps/descut/dev/"

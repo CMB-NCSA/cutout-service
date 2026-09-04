@@ -23,7 +23,7 @@ spec:
         - /bin/bash
         - -c
         - |
-          mc alias set osn-des https://ncsa.osn.xsede.org/ $AWS_ACCESS_KEY_ID $AWS_SECRET_ACCESS_KEY && \
+          mc alias set osn-des https://ncsa1.osn.mghpcc.org/ $AWS_ACCESS_KEY_ID $AWS_SECRET_ACCESS_KEY && \
           sleep 1000d
         volumeMounts:
           - name: taiga
