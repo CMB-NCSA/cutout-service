@@ -12,6 +12,12 @@ and this project (mostly) adheres to [Semantic Versioning](https://semver.org/sp
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities.
 
+## [0.3.2]
+
+### Changed
+
+- Updated the object storage URL to the Open Storage Network pod replacing the original.
+
 ## [0.3.1]
 
 ### Added
