@@ -267,12 +267,14 @@ spec:
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-            - matchExpressions:
-                - key: celery-workhorse
-                  operator: In
-                  values:
-                  - "true"
+          - weight: 100
+            podAffinityTerm:
+              nodeSelectorTerms:
+              - matchExpressions:
+                  - key: celery-workhorse
+                    operator: In
+                    values:
+                    - "true"
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
