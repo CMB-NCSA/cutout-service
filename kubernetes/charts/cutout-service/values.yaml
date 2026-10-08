@@ -2,7 +2,7 @@ common:
   image:
     repo: registry.gitlab.com/spt3g/kubernetes/cutout-service
     tag: v0.3.2
-    imagePullPolicy: Always
+    imagePullPolicy: IfNotPresent
   uid: 1000
   annotations: {}
     # keel.sh/policy: "force"
@@ -100,7 +100,7 @@ cutout_server:
 
 object_store:
   service_url: "https://ncsa1.osn.mghpcc.org:443"
-  s3_bucket: " phy240006-bucket01"
+  s3_bucket: "phy240006-bucket01"
   s3_region: "osn"
   s3_base_dir: "apps/descut/dev/"
 
